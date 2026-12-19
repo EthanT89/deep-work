@@ -167,7 +167,7 @@ Most developers can build CRUD applications. Fewer can build responsive real-tim
 - Portfolio of working multiplayer systems built from first principles
 - Strong C programming foundation and comfort with low-level systems
 - Proven ability to ship projects under self-imposed constraints
-- 120 days of consecutive deep work proving consistency
+- 180 days of deep work proving consistency
 - The confidence to tackle complex distributed systems problems
 
 **Why this matters:**
@@ -280,9 +280,7 @@ Read for understanding, then build from scratch. No copy-paste. If I don't under
 
 ## Progress Tracking
 
-**Days completed:** 45/120 (Month 3, Week 9)
-
-**Current streak:** 45 days
+**Days completed:** 180/180
 
 **Projects shipped:** 8
 - TCP Chat Server (Week 4)
