@@ -11,7 +11,7 @@ I wrote about it week by week in my [Field Notes](https://ethanthornberg.dev/not
 ### Network (months 1 to 3)
 
 - [month1](Network/month1/) is the basics. TCP and UDP from Beej's guide, a first try at reliable UDP that got messy because I didn't plan it, and then a chat server with usernames, DMs and commands. That chat server was the first thing I actually planned before writing code.
-- [month2](Network/month2/) is the multiplayer game stuff. It starts with a UDP movement server that ticks at 30Hz, then turns into a treasure hunt game on a 100x100 map with scoring and a bot mode. After that I wrote a proxy that adds fake latency and packet loss, and at 100ms the game was almost unplayable. Fixing that meant ACKs and retransmits for the packets that matter, a connection handshake, and client side prediction with server corrections.
+- [month2](Network/month2/) is the multiplayer game stuff. It starts with a UDP movement server that ticks at 60Hz, then turns into a treasure hunt game on a 100x100 map with scoring and a bot mode. After that I wrote a proxy that adds fake latency and packet loss, and at 100ms the game was almost unplayable. Fixing that meant ACKs and retransmits for the packets that matter, a connection handshake, and client side prediction with server corrections.
 - [month3](Network/month3/) is a task queue. Clients submit jobs, a server queues them up, and worker processes run them. It started with simple text jobs, then real file transfers, then CSV parsing and image jobs. I load tested it with 1000 jobs and found out my machine stops letting me spawn workers somewhere around 1500.
 
 ### Graphics (months 4 and 5)

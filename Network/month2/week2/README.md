@@ -91,7 +91,7 @@ struct User {
 
 All packets start with a 2-byte App ID (2005 - the year I was born!) followed by a 2-byte Message ID.
 
-**Position Update (server → all clients, every 33ms):**
+**Position Update (server → all clients, every 16ms):**
 ```
 [APPID:2][UPDATE_ID:2][id:2][x:2][y:2][score:2] ... (repeated per player)
 ```
@@ -175,7 +175,7 @@ Watch the bot pathfind to treasures automatically.
 Want to tweak the game? Edit `common.h`:
 
 ```c
-#define TICKRATE 33          // Server update rate (ms) - lower = faster updates
+#define TICKRATE 16          // Server update rate (ms) - lower = faster updates
 #define BOUNDX 100           // Map width
 #define BOUNDY 100           // Map height
 #define MAXTREASUREVAL 3     // Max points per treasure
@@ -190,7 +190,7 @@ After editing, recompile both server and client.
 - Make a tiny 20x20 arena: `BOUNDX 20`, `BOUNDY 20`
 - High-stakes gameplay: `MAXTREASUREVAL 10`, `MAXTREASURES 5`
 - Crowded server: `MAXPLAYERS 50` (if your network can handle it)
-- Ultra-responsive: `TICKRATE 16` (60 FPS updates)
+- Lighter on bandwidth: `TICKRATE 33` (30 updates a second)
 
 ## Viewport Example
 

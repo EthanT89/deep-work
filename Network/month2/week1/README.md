@@ -6,11 +6,11 @@ The first real-time game server. After spending Month 1 learning socket fundamen
 
 ## What This Is
 
-A UDP-based multiplayer server where multiple clients can connect, move around a shared coordinate space, and see each other's positions in real-time. No objectives, no scoring—just the foundation of synchronizing state across multiple clients at 30 updates per second.
+A UDP-based multiplayer server where multiple clients can connect, move around a shared coordinate space, and see each other's positions in real-time. No objectives, no scoring—just the foundation of synchronizing state across multiple clients at 60 updates per second.
 
 **Key features:**
 - UDP server managing multiple concurrent players
-- 30Hz tick-based position broadcasts
+- 60Hz tick-based position broadcasts
 - Player username registration
 - Real-time state synchronization
 - Binary network protocol (2-byte headers + packed data)
@@ -22,7 +22,7 @@ A UDP-based multiplayer server where multiple clients can connect, move around a
 
 ### Server (`main.c`)
 
-The server runs on a fixed 30Hz tick rate (one update every ~33ms):
+The server runs on a fixed 60Hz tick rate (one update every ~16ms):
 
 1. **Accept new connections**: Players send initial message with username
 2. **Process movement updates**: Receive and validate position changes from clients
@@ -117,7 +117,7 @@ Enter your username when prompted. Use WASD to move. Watch as other clients join
 ## What I Learned
 
 ### Tick-based game loops are fundamental
-Coming from Month 1's event-driven servers (respond when packets arrive), game servers need *proactive* updates. Even if nothing happens, the server broadcasts state every 33ms. This ensures clients stay synchronized.
+Coming from Month 1's event-driven servers (respond when packets arrive), game servers need *proactive* updates. Even if nothing happens, the server broadcasts state every 16ms. This ensures clients stay synchronized.
 
 ### UDP requires different thinking than TCP
 - No connections—identify clients by IP:port

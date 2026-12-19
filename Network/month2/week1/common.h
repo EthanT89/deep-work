@@ -2,7 +2,7 @@
 #define COMMON_H
 
 // Global Constants
-#define TICKRATE 33 // time between each tick in milliseconds
+#define TICKRATE 16 // time between each tick in milliseconds
 #define MYPORT "1209" // arbitrary port number (my birthday)
 #define MAXBACKLOG 10 // max clients waiting to connect
 #define MAXUSERNAME 15 // max length of a player username
