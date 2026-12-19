@@ -4,15 +4,15 @@
 
 I'm learning how multiplayer games actually work by building networking systems from the ground up—no frameworks, no game engines, just C and the fundamentals.
 
-20 years old. Computer Science and Engineering student at UC Irvine. Software Engineer at First American.
+21 years old. Computer Science and Engineering student at UC Irvine. Software Engineer at First American.
 
 ---
 
 ## What This Is
 
-This repository documents everything I've built during my 6-month commitment to learning real-time networked systems. Every weekday at 2pm, I sit down for 2.5 hours of focused work. No phone. No distractions. Just building.
+This repository documents everything I've built during my 6-month commitment to learning real-time networked systems. Every weekday at 2pm, I would sit down for 2.5 hours of focused work. No phone. No distractions. Just building.
 
-The goal isn't just to learn networking concepts—it's to build the discipline to show up consistently and tackle hard problems. I'm documenting the entire journey through code, architecture notes, and reflections on what worked and what didn't.
+The goal isn't just to learn networking concepts, it's to build the discipline to show up consistently and tackle hard problems. I'm documenting the entire journey through code, architecture notes, and reflections on what worked and what didn't.
 
 ---
 
@@ -25,20 +25,17 @@ The goal isn't just to learn networking concepts—it's to build the discipline 
 - Worked through Beej's Guide to Network Programming
 - Built basic TCP echo server and client
 - Learned socket programming fundamentals (bind, listen, accept, connect)
-- *Lesson: Copying code teaches patterns, but understanding requires implementation*
 
 **Week 2: UDP & Multi-Client Servers**
 - Built UDP sender/listener with packet loss awareness
 - Created poll-based multi-client TCP server
 - Experienced the fundamental difference between TCP's reliability and UDP's speed
-- *Lesson: Continuing through tedious work is harder than starting*
 
 **Week 3: Reliable UDP (Incomplete)**
 - Attempted to implement reliability layer on top of UDP
 - Explored ACK/NACK systems and bitmap-based packet tracking
 - Got tangled in retransmission logic without proper planning
 - Created buffer manipulation utilities for binary packing/unpacking
-- *Lesson: Complex systems need architecture-first approaches*
 
 **Week 4: Multi-Client Chat Server**
 - Planned architecture before writing code
@@ -48,7 +45,6 @@ The goal isn't just to learn networking concepts—it's to build the discipline 
   - Direct messaging (@username)
   - Command system (/users, /myname, /help)
 - Modular design with separated utility files for scalability
-- *Lesson: Time spent planning saves multiples in implementation*
 
 ### Month 2: Game Networking (January-February 2025)
 **Status: In Progress. Building real-time multiplayer systems.**
@@ -59,7 +55,6 @@ The goal isn't just to learn networking concepts—it's to build the discipline 
 - Multiple clients moving simultaneously with real-time position synchronization
 - Non-blocking terminal input for smooth client-side controls
 - Binary protocol: 2-byte App ID + 2-byte Message ID + payload
-- *Lesson: Reading about game networking feels different than implementing it*
 
 **Week 6: Multiplayer Treasure Hunt Game**
 - Transformed movement server into competitive treasure-hunting game
@@ -74,7 +69,6 @@ The goal isn't just to learn networking concepts—it's to build the discipline 
   - ~1,628 lines of modular C code across 6 utility files
   - Linked-list structures for players and treasures
   - Checkerboard viewport rendering for visual movement feedback
-- *Lessons: Always guard NULL pointers. stdout buffering hides debug output during segfaults—use stderr or fflush(stdout).*
 
 **Week 7: UDP Proxy & Network Simulator (Complete)**
 - Built transparent UDP proxy to simulate real-world network conditions
@@ -93,7 +87,6 @@ The goal isn't just to learn networking concepts—it's to build the discipline 
   - Critical events (connections, treasure collection) need reliability
   - Players disconnecting without server detection
 - Implemented two versions: v1 (proof of concept) and v2 (production-ready with stats)
-- *Lesson: Network conditions expose architectural weaknesses. The proxy reveals problems that need solving.*
 
 **Week 8: Reliability Systems & Client Prediction (Complete)**
 - Implemented selective reliability on top of UDP for critical game events
@@ -118,7 +111,6 @@ The goal isn't just to learn networking concepts—it's to build the discipline 
   - Position correction packets when client state diverges
   - Essential for detecting cheating or resolving sync issues
   - Timeout-based disconnection detection (removes inactive players)
-- *Lesson: UDP isn't "unreliable networking". It's a blank canvas where you choose what to make reliable. Position updates can be lossy; connection requests must be guaranteed. Client prediction makes the game feel responsive even with 100ms+ latency. The trick is graceful reconciliation when predictions are wrong.*
 
 ### Month 3: Distributed Systems (February 2026)
 **Status: In Progress. Building infrastructure that scales.**
@@ -152,7 +144,6 @@ The goal isn't just to learn networking concepts—it's to build the discipline 
   - Successfully tested with 1000 jobs + 5 workers
   - Discovered system limits: crashed at 1500 workers (ulimit -u), learned 50-100 is the sweet spot
 - **~1,400 lines of new code** across server, worker, client, and 8 utility files
-- *Lesson: Distributed systems are about state management. Jobs have state, workers have state, everything can fail at any time. The hard part isn't the networking—it's keeping all that state consistent when things disconnect, timeout, or retry. This is what Redis, RabbitMQ, AWS SQS all do. Building it from scratch shows you what the abstractions hide.*
 
 ---
 
