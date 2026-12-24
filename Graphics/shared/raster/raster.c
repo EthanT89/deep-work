@@ -110,16 +110,20 @@ void draw_triangle_textured(struct Framebuffer *fb,
     // 2. **Barycentric coordinates** — for each pixel in the bounding box, compute the barycentric weights. Use the signed area method.
     float total_area = signed_area(v0, v1, v2);
     if (fabsf(total_area) < 1e-6f) return;
+    if (minx > maxx || miny > maxy) return; // fully off screen
 
-    for (int x = minx; x <= maxx; x++){
-        for (int y = miny; y <= maxy; y++){
+    // the weights are linear in x and y, so instead of 3 signed_area calls per pixel I just
+    // step them. moving one pixel right adds *_dx, and each row starts fresh from signed_area
+    struct EdgeSteps e = edge_steps(v0, v1, v2);
 
-            struct Vector3 p = {x, y, 0}; // initialize to 0 depth because we don't have that yet.
+    // y on the outside now so we walk the framebuffer in memory order (rows), way friendlier on the cache
+    for (int y = miny; y <= maxy; y++){
+        struct Vector3 row_start = {minx, y, 0};
+        float weight0 = signed_area(row_start, v1, v2);
+        float weight1 = signed_area(v0, row_start, v2);
+        float weight2 = signed_area(v0, v1, row_start);
 
-            // unnormalized weights (before dividing by total_area)
-            float weight0 = signed_area(p, v1, v2);
-            float weight1 = signed_area(v0, p, v2);
-            float weight2 = signed_area(v0, v1, p);
+        for (int x = minx; x <= maxx; x++, weight0 += e.w0_dx, weight1 += e.w1_dx, weight2 += e.w2_dx){
 
             // 3. **Inside test** — if all three weights are ≥ 0, the pixel is inside the triangle.
             if (weight0 > 0 || weight1 > 0 || weight2 > 0) continue; // inside check, discard if outside
@@ -128,7 +132,14 @@ void draw_triangle_textured(struct Framebuffer *fb,
             float alpha = weight0 / total_area;
             float beta = weight1 / total_area;
             float gamma = weight2 / total_area;
-            
+
+            // 4. **Depth interpolation** — interpolate the depth value using barycentric weights. Use perspective-correct interpolation.
+            float z = alpha * v0.z + beta * v1.z + gamma * v2.z; // naive approach, currently not using w_clipspace
+
+            // 5. **Depth test** — moved up here so hidden pixels skip the shadow lookup and texture sample,
+            // nothing below changes depth so the picture comes out the same
+            if ( fb_depth_test(fb, x, y, z) == 0) continue;
+
             float wx = alpha * triangle.v_world[0].x + beta * triangle.v_world[1].x + gamma * triangle.v_world[2].x;
             float wy = alpha * triangle.v_world[0].y + beta * triangle.v_world[1].y + gamma * triangle.v_world[2].y;
             float wz = alpha * triangle.v_world[0].z + beta * triangle.v_world[1].z + gamma * triangle.v_world[2].z;
@@ -146,12 +157,6 @@ void draw_triangle_textured(struct Framebuffer *fb,
             float u_interp = (alpha * uv0.x / w0 + beta * uv1.x / w1 + gamma * uv2.x / w2) / inv_w;
             float v_interp = (alpha * uv0.y / w0 + beta * uv1.y / w1 + gamma * uv2.y / w2) / inv_w;
             texture_sample_bl(u_interp, v_interp, &tex, &r, &g, &b);
-
-            // 4. **Depth interpolation** — interpolate the depth value using barycentric weights. Use perspective-correct interpolation.
-            p.z = alpha * v0.z + beta * v1.z + gamma * v2.z; // naive approach, currently not using w_clipspace
-            
-            // 5. **Depth test** — compare interpolated depth against the depth buffer. Only proceed if closer.
-            if ( fb_depth_test(fb, x, y, p.z) == 0) continue;
 
             // 6. **Write pixel** — update color buffer and depth buffer.
             fb_set_pixel(fb, x, y, r * interpolated_b, g * interpolated_b, b * interpolated_b);
@@ -189,16 +194,18 @@ void draw_triangle(struct Framebuffer *fb,
     // 2. **Barycentric coordinates** — for each pixel in the bounding box, compute the barycentric weights. Use the signed area method.
     float total_area = signed_area(v0, v1, v2);
     if (fabsf(total_area) < 1e-6f) return;
+    if (minx > maxx || miny > maxy) return; // fully off screen
 
-    for (int x = minx; x <= maxx; x++){
-        for (int y = miny; y <= maxy; y++){
+    // same stepping trick as draw_triangle_textured
+    struct EdgeSteps e = edge_steps(v0, v1, v2);
 
-            struct Vector3 p = {x,y,0}; // initialize to 0 depth because we don't have that yet.
+    for (int y = miny; y <= maxy; y++){
+        struct Vector3 row_start = {minx, y, 0};
+        float w0 = signed_area(row_start, v1, v2);
+        float w1 = signed_area(v0, row_start, v2);
+        float w2 = signed_area(v0, v1, row_start);
 
-            // unnormalized weights (before dividing by total_area)
-            float w0 = signed_area(p, v1, v2);
-            float w1 = signed_area(v0, p, v2);
-            float w2 = signed_area(v0, v1, p);
+        for (int x = minx; x <= maxx; x++, w0 += e.w0_dx, w1 += e.w1_dx, w2 += e.w2_dx){
 
             // 3. **Inside test** — if all three weights are ≥ 0, the pixel is inside the triangle.
             if (w0 > 0 || w1 > 0 || w2 > 0) continue; // inside check, discard if outside
@@ -212,10 +219,10 @@ void draw_triangle(struct Framebuffer *fb,
             float interpolated_b = alpha * b0 + beta * b1 + gamma * b2;
 
             // 4. **Depth interpolation** — interpolate the depth value using barycentric weights. Use perspective-correct interpolation.
-            p.z = alpha * v0.z + beta * v1.z + gamma * v2.z; // naive approach, currently not using w_clipspace
+            float z = alpha * v0.z + beta * v1.z + gamma * v2.z; // naive approach, currently not using w_clipspace
             
             // 5. **Depth test** — compare interpolated depth against the depth buffer. Only proceed if closer.
-            if ( fb_depth_test(fb, x, y, p.z) == 0) continue;
+            if ( fb_depth_test(fb, x, y, z) == 0) continue;
 
             // 6. **Write pixel** — update color buffer and depth buffer.
             fb_set_pixel(fb, x, y, r * interpolated_b, g * interpolated_b, b * interpolated_b);

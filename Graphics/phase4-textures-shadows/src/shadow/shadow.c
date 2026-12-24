@@ -70,15 +70,18 @@ void shadow_map_render( struct ShadowMap *shadow_map,
         float total_area = signed_area(v0, v1, v2);
         if (fabsf(total_area) < 1e-6f) continue;
 
-        for (int x = minx; x <= maxx; x++){
-            for (int y = miny; y <= maxy; y++){
+        if (minx > maxx || miny > maxy) continue; // fully off the shadow map
 
-                struct Vector3 p = {x,y,0}; // initialize to 0 depth because we don't have that yet.
+        // same stepping trick as draw_triangle, rows on the outside
+        struct EdgeSteps e = edge_steps(v0, v1, v2);
 
-                // unnormalized weights (before dividing by total_area)
-                float w0 = signed_area(p, v1, v2);
-                float w1 = signed_area(v0, p, v2);
-                float w2 = signed_area(v0, v1, p);
+        for (int y = miny; y <= maxy; y++){
+            struct Vector3 row_start = {minx, y, 0};
+            float w0 = signed_area(row_start, v1, v2);
+            float w1 = signed_area(v0, row_start, v2);
+            float w2 = signed_area(v0, v1, row_start);
+
+            for (int x = minx; x <= maxx; x++, w0 += e.w0_dx, w1 += e.w1_dx, w2 += e.w2_dx){
 
                 // 3. **Inside test** — if all three weights are ≥ 0, the pixel is inside the triangle.
                 if (w0 > 0 || w1 > 0 || w2 > 0) continue; // inside check, discard if outside
@@ -89,10 +92,10 @@ void shadow_map_render( struct ShadowMap *shadow_map,
                 float gamma = w2 / total_area;
 
                 // 4. **Depth interpolation** — interpolate the depth value using barycentric weights. Use perspective-correct interpolation.
-                p.z = alpha * v0.z + beta * v1.z + gamma * v2.z; // naive approach, currently not using w_clipspace
+                float z = alpha * v0.z + beta * v1.z + gamma * v2.z; // naive approach, currently not using w_clipspace
                 
                 // 5. **Depth test** — compare interpolated depth against the depth buffer. Only proceed if closer.
-                if ( fb_depth_test(&shadow_map->fb, x, y, p.z) == 0) continue;
+                fb_depth_test(&shadow_map->fb, x, y, z);
             }
         }
     }

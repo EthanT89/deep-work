@@ -20,6 +20,13 @@ int is_back_face(struct Triangle *t); // returns 1 if back-facing
 
 float signed_area(struct Vector3 A, struct Vector3 B, struct Vector3 C );
 
+// how much each barycentric weight changes when p moves one pixel right
+struct EdgeSteps {
+    float w0_dx, w1_dx, w2_dx;
+};
+
+struct EdgeSteps edge_steps(struct Vector3 v0, struct Vector3 v1, struct Vector3 v2);
+
 struct Vector3 get_triangle_midpoint(struct Triangle *t);
 
 #endif
